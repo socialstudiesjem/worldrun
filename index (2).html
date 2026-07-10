@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>지구 달리기 게임 - 스마트 교실 컴패니언</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts (Noto Sans KR) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background-image: radial-gradient(#f1f5f9 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fadeIn {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex flex-col min-h-screen">
+
+  <!-- 헤더 바 -->
+  <header class="bg-emerald-800 text-white shadow-md px-6 py-4 flex flex-col md:flex-row justify-between items-center shrink-0">
+    <div class="flex items-center gap-3">
+      <div class="bg-white p-2 rounded-full shadow-inner text-2xl">🌍</div>
+      <div>
+        <h1 class="text-2xl font-black tracking-tight">지구 달리기 게임 <span class="text-xs bg-emerald-600 px-2 py-0.5 rounded-full font-normal ml-2">Classroom Companion</span></h1>
+        <p class="text-xs text-emerald-100 font-medium mt-0.5">실제 말판과 지도를 보며 활동하는 지리 협동 학습 도우미</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 mt-3 md:mt-0">
+      <span class="text-xs bg-emerald-950/50 px-3 py-1.5 rounded-full border border-emerald-700/50 text-emerald-300 font-medium">
+        🎯 교과서 및 가이드 완벽 반영 에디션
+      </span>
+    </div>
+  </header>
+
+  <!-- 메인 레이아웃 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    
+    <!-- ================= 1. 좌측 도구 구역 (주사위 및 5초 타임어택 타이머) ================= -->
+    <section class="lg:col-span-3 flex flex-col gap-6">
+      
+      <!-- 3D 스타일 주사위 롤러 -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col items-center">
+        <h3 class="text-xs font-black text-slate-400 tracking-wider uppercase mb-3 flex items-center gap-1.5">
+          🎲 디지털 이동 주사위
+        </h3>
+        
+        <div class="bg-slate-50 border border-slate-100 w-full rounded-xl p-5 flex flex-col items-center relative overflow-hidden">
+          <div id="dice-graphic" class="w-20 h-20 bg-white border-4 border-slate-800 rounded-2xl shadow-lg flex items-center justify-center text-slate-800 font-black text-4xl transition-transform duration-100">
+            1
+          </div>
+          <button
+            id="dice-btn"
+            onclick="rollNormalDice()"
+            class="w-full mt-4 py-3 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-black rounded-xl text-sm transition shadow-md"
+          >
+            주사위 굴리기
+          </button>
+          <p class="text-[10px] text-slate-400 mt-2 text-center leading-tight">주사위 숫자를 확인하고,<br>실제 종이 말판 위에서 전진하세요!</p>
+        </div>
+      </div>
+
+      <!-- 지리 퀴즈 5초 타임어택 타이머 -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col items-center">
+        <h3 class="text-xs font-black text-slate-400 tracking-wider uppercase mb-2 flex items-center gap-1.5">
+          ⏱️ 교차로 5초 타임어택 타이머
+        </h3>
+        <p class="text-[10px] text-slate-500 mb-3 text-center">국가 이름 대기 미션용 특화 도구</p>
+
+        <div class="bg-slate-950 text-rose-500 font-mono rounded-xl p-5 w-full flex flex-col items-center shadow-inner relative">
+          <div id="timer-display" class="text-5xl font-black tracking-widest text-emerald-400">05.00</div>
+          
+          <div class="grid grid-cols-2 gap-2 w-full mt-4">
+            <button
+              id="timer-start-btn"
+              onclick="start5SecondTimer()"
+              class="py-2 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white font-bold rounded-lg text-xs transition animate-pulse"
+            >
+              ⏱️ 타이머 시작
+            </button>
+            <button
+              onclick="reset5SecondTimer()"
+              class="py-2 bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 font-bold rounded-lg text-xs transition"
+            >
+              초기화
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 더블 더블 판정용 보조 주사위 세트 -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+        <h3 class="text-xs font-black text-slate-400 tracking-wider uppercase mb-2 flex items-center gap-1.5">
+          🌟 '더블더블' 카드 전용 판정기
+        </h3>
+        <div class="bg-amber-50/50 border border-amber-100 rounded-xl p-3">
+          <div class="flex gap-4 justify-center items-center my-1">
+            <div id="double-dice-1" class="w-10 h-10 bg-white border-2 border-amber-600 rounded-lg shadow flex items-center justify-center font-bold text-lg text-amber-800">1</div>
+            <div class="text-lg font-black text-amber-800">+</div>
+            <div id="double-dice-2" class="w-10 h-10 bg-white border-2 border-amber-600 rounded-lg shadow flex items-center justify-center font-bold text-lg text-amber-800">1</div>
+          </div>
+          <button 
+            onclick="rollDoubleDice()"
+            class="w-full mt-2 py-1.5 bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-bold rounded-lg text-xs transition shadow-sm"
+          >
+            판정기 돌리기
+          </button>
+          <div id="double-result" class="text-[11px] font-bold text-center mt-2 text-slate-500">결과를 대기 중입니다.</div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ================= 2. 중앙 구역 (디지털 카드 덱 무대) ================= -->
+    <section class="lg:col-span-6 flex flex-col gap-6">
+      
+      <!-- 턴 체인저 및 미션 독려 메세지 -->
+      <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-4 flex flex-col md:flex-row justify-between items-center gap-3">
+        <div>
+          <span class="text-[9px] font-black bg-emerald-600 text-white px-2 py-0.5 rounded-full uppercase tracking-widest">TURN MANAGER</span>
+          <h2 class="text-lg font-black text-slate-800 mt-1 flex items-center gap-2">
+             현재 차례: <span id="turn-title" class="text-emerald-700 font-extrabold text-xl">1번 플레이어</span>
+          </h2>
+          <p class="text-xs text-slate-600 mt-0.5">미션을 완료했거나 주사위 전진이 끝났으면 차례를 넘겨주세요.</p>
+        </div>
+        <button 
+          onclick="nextTurn()"
+          class="px-5 py-2.5 bg-slate-800 hover:bg-slate-900 active:scale-95 text-white font-bold text-xs rounded-xl transition shadow"
+        >
+          다음 플레이어 턴 ➡️
+        </button>
+      </div>
+
+      <!-- 카드 드로우 메인 무대 -->
+      <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-200">
+        <h3 class="text-xs font-black text-slate-400 tracking-wider uppercase mb-4 flex items-center gap-1.5">
+          🃏 카드 더미 뒤집기 무대
+        </h3>
+
+        <!-- 카드 더미 클릭 영역 -->
+        <div class="grid grid-cols-2 gap-4 mb-6">
+          <button 
+            onclick="drawCard('secret')"
+            class="group p-5 bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-2xl shadow-md active:scale-95 transition text-center hover:shadow-lg flex flex-col items-center justify-center gap-2"
+          >
+            <span class="text-3xl filter drop-shadow">✨</span>
+            <span class="font-extrabold text-sm block">비밀 카드 뒤집기</span>
+            <span class="text-[10px] opacity-75">총 18개 테마 수록</span>
+          </button>
+          
+          <button 
+            onclick="drawCard('crossroad')"
+            class="group p-5 bg-gradient-to-br from-indigo-500 to-blue-600 text-white rounded-2xl shadow-md active:scale-95 transition text-center hover:shadow-lg flex flex-col items-center justify-center gap-2"
+          >
+            <span class="text-3xl filter drop-shadow">❓</span>
+            <span class="font-extrabold text-sm block">교차로 카드 뒤집기</span>
+            <span class="text-[10px] opacity-75">총 12개 실전 대결 수록</span>
+          </button>
+        </div>
+
+        <!-- 플립된 카드 디스플레이 패널 -->
+        <div id="card-stage" class="min-h-[220px] bg-slate-50 border border-dashed border-slate-300 rounded-2xl p-6 flex items-center justify-center relative transition-all duration-300">
+          <div class="text-center text-slate-400">
+            <span class="text-5xl block mb-2">💡</span>
+            <p class="text-sm font-bold">특수 칸에 말이 도달하면<br>위의 카드 더미를 눌러 디지털 카드를 획득하세요.</p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ================= 3. 우측 구역 (스마트 지리 백과사전 & 말판 도우미 & 로그 창) ================= -->
+    <section class="lg:col-span-3 flex flex-col gap-6">
+      
+      <!-- 지구 백과사전 & 사회과부도 연계 검색기 -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col">
+        <h3 class="text-xs font-black text-slate-400 tracking-wider uppercase mb-1 flex items-center gap-1.5">
+          🗺️ 지구 백과사전 (말판 도우미)
+        </h3>
+        <p class="text-[10px] text-slate-500 mb-3">조건에 부합하는 국가 위치를 잘 모를 때 스스로 검색해 보세요.</p>
+
+        <!-- 필터 태그 목록 -->
+        <div class="flex flex-wrap gap-1 mb-3">
+          <button onclick="filterCountry('all')" class="px-2 py-1 text-[10px] font-bold rounded bg-slate-200 hover:bg-slate-300 transition">전체</button>
+          <button onclick="filterCountry('island')" class="px-2 py-1 text-[10px] font-bold rounded bg-sky-100 text-sky-800 hover:bg-sky-200 transition">섬나라</button>
+          <button onclick="filterCountry('stan')" class="px-2 py-1 text-[10px] font-bold rounded bg-amber-100 text-amber-800 hover:bg-amber-200 transition">스탄('이슬람')</button>
+          <button onclick="filterCountry('lang')" class="px-2 py-1 text-[10px] font-bold rounded bg-purple-100 text-purple-800 hover:bg-purple-200 transition">다국어(2개↑)</button>
+          <button onclick="filterCountry('cap')" class="px-2 py-1 text-[10px] font-bold rounded bg-rose-100 text-rose-800 hover:bg-rose-200 transition">수도3자↓</button>
+          <button onclick="filterCountry('k')" class="px-2 py-1 text-[10px] font-bold rounded bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition">'ㅋ'포함</button>
+        </div>
+
+        <!-- 실시간 검색바 -->
+        <input 
+          type="text" 
+          id="country-search" 
+          onkeyup="searchCountry()" 
+          placeholder="🔍 찾으려는 국가명을 입력..." 
+          class="w-full px-3 py-2 border rounded-xl text-xs mb-3 outline-emerald-600"
+        />
+
+        <!-- 국가 리스트 데이터 뷰포트 -->
+        <div id="country-viewport" class="overflow-y-auto max-h-[190px] pr-1 space-y-1.5 border-b border-slate-100 pb-2">
+          <!-- JS를 통해 DB 로딩 -->
+        </div>
+      </div>
+
+      <!-- 실시간 플레이 로그 섹션 -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col gap-2">
+        <h3 class="text-xs font-black text-slate-400 tracking-wider uppercase">
+          📜 실시간 모의 로그 기록
+        </h3>
+        <div id="logs-container" class="bg-slate-950 text-emerald-400 font-mono text-[10px] rounded-xl p-3 overflow-y-auto max-h-[140px] flex flex-col gap-1 shadow-inner">
+          <!-- JS에서 동적으로 채워짐 -->
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer class="bg-slate-800 text-slate-400 py-4 text-center text-xs mt-auto border-t border-slate-700 shrink-0">
+    <p>© 2026 동아출판 중학교 사회 '지구 달리기 게임' 수업 보조 디지털 컴패니언</p>
+  </footer>
+
+  <!-- 자바스크립트 소스 코드 -->
+  <script>
+    // --- 웹 오디오 API 이펙트 재생기 ---
+    function playAudio(type) {
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        const ctx = new AudioContext();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        if (type === 'roll') {
+          let time = ctx.currentTime;
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(120, time);
+          osc.frequency.exponentialRampToValueAtTime(320, time + 0.15);
+          gain.gain.setValueAtTime(0.3, time);
+          gain.gain.exponentialRampToValueAtTime(0.01, time + 0.15);
+          osc.start(time);
+          osc.stop(time + 0.15);
+        } else if (type === 'flip') {
+          let time = ctx.currentTime;
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(450, time);
+          osc.frequency.exponentialRampToValueAtTime(900, time + 0.18);
+          gain.gain.setValueAtTime(0.2, time);
+          gain.gain.exponentialRampToValueAtTime(0.01, time + 0.18);
+          osc.start(time);
+          osc.stop(time + 0.18);
+        } else if (type === 'tick') {
+          let time = ctx.currentTime;
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(800, time);
+          gain.gain.setValueAtTime(0.15, time);
+          gain.gain.exponentialRampToValueAtTime(0.001, time + 0.05);
+          osc.start(time);
+          osc.stop(time + 0.05);
+        } else if (type === 'alarm') {
+          let time = ctx.currentTime;
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(200, time);
+          osc.frequency.linearRampToValueAtTime(50, time + 0.5);
+          gain.gain.setValueAtTime(0.3, time);
+          gain.gain.exponentialRampToValueAtTime(0.01, time + 0.5);
+          osc.start(time);
+          osc.stop(time + 0.5);
+        }
+      } catch (e) {
+        console.warn("AudioContext가 아직 활성화되지 않았습니다.", e);
+      }
+    }
+
+    // --- 교과서 기반 지리 데이터베이스 (사회과부도 찬스 연계용) ---
+    const countryDatabase = [
+      { name: "대한민국", continent: "아시아", cap: "서울", letters: 4, island: false, languages: 1, containsK: false, isStan: false },
+      { name: "일본", continent: "아시아", cap: "도쿄", letters: 2, island: true, languages: 1, containsK: false, isStan: false },
+      { name: "중국", continent: "아시아", cap: "베이징", letters: 2, island: false, languages: 1, containsK: false, isStan: false },
+      { name: "인도", continent: "아시아", cap: "뉴델리", letters: 2, island: false, languages: 2, containsK: false, isStan: false },
+      { name: "카자흐스탄", continent: "아시아", cap: "아스타나", letters: 5, island: false, languages: 2, containsK: true, isStan: true },
+      { name: "우즈베키스탄", continent: "아시아", cap: "타슈켄트", letters: 6, island: false, languages: 1, containsK: true, isStan: true },
+      { name: "싱가포르", continent: "아시아", cap: "싱가포르", letters: 4, island: true, languages: 4, containsK: false, isStan: false },
+      { name: "사우디아라비아", continent: "아시아", cap: "리야드", letters: 7, island: false, languages: 1, containsK: false, isStan: false },
+      { name: "이집트", continent: "아프리카", cap: "카이로", letters: 3, island: false, languages: 1, containsK: false, isStan: false },
+      { name: "케냐", continent: "아프리카", cap: "나이로비", letters: 2, island: false, languages: 2, containsK: true, isStan: false },
+      { name: "남아프리카공화국", continent: "아프리카", cap: "프리토리아", letters: 8, island: false, languages: 11, containsK: true, isStan: false },
+      { name: "마다가스카르", continent: "아프리카", cap: "안타나나리보", letters: 6, island: true, languages: 2, containsK: true, isStan: false },
+      { name: "영국", continent: "유럽", cap: "런던", letters: 2, island: true, languages: 1, containsK: false, isStan: false },
+      { name: "프랑스", continent: "유럽", cap: "파리", letters: 3, island: false, languages: 1, containsK: false, isStan: false },
+      { name: "독일", continent: "유럽", cap: "베를린", letters: 2, island: false, languages: 1, containsK: false, isStan: false },
+      { name: "이탈리아", continent: "유럽", cap: "로마", letters: 4, island: false, languages: 1, containsK: false, isStan: false },
+      { name: "스위스", continent: "유럽", cap: "베른", letters: 3, island: false, languages: 4, containsK: false, isStan: false },
+      { name: "캐나다", continent: "북아메리카", cap: "오타와", letters: 3, island: false, languages: 2, containsK: true, isStan: false },
+      { name: "미국", continent: "북아메리카", cap: "워싱턴", letters: 2, island: false, languages: 1, containsK: false, isStan: false },
+      { name: "멕시코", continent: "북아메리카", cap: "멕시코시티", letters: 3, island: false, languages: 1, containsK: true, isStan: false },
+      { name: "브라질", continent: "남아메리카", cap: "브라질리아", letters: 3, island: false, languages: 1, containsK: false, isStan: false },
+      { name: "아르헨티나", continent: "남아메리카", cap: "부에노스아이레스", letters: 5, island: false, languages: 1, containsK: false, isStan: false },
+      { name: "콜롬비아", continent: "남아메리카", cap: "보고타", letters: 4, island: false, languages: 1, containsK: true, isStan: false },
+      { name: "오스트레일리아(호주)", continent: "오세아니아", cap: "캔버라", letters: 7, island: true, languages: 1, containsK: false, isStan: false },
+      { name: "뉴질랜드", continent: "오세아니아", cap: "웰링턴", letters: 4, island: true, languages: 2, containsK: false, isStan: false }
+    ];
+
+    // [비밀카드.pdf] 100% 반영
+    const secretCardsRaw = [
+      { title: "유럽 여행권", desc: "앞칸에서 가장 가까운 유럽 국가로 이동하세요. (없으면 이동 X)", icon: "🇪🇺", bg: "from-blue-600 to-indigo-800" },
+      { title: "아시아 여행권", desc: "앞칸에서 가장 가까운 아시아 국가로 이동하세요. (없으면 이동 X)", icon: "🗺️", bg: "from-amber-500 to-orange-700" },
+      { title: "아프리카 여행권", desc: "뒤칸에서 가장 가까운 아프리카 국가로 이동하세요. (없으면 이동 X)", icon: "🦁", bg: "from-orange-500 to-yellow-700" },
+      { title: "북아메리카 여행권", desc: "뒤칸에서 가장 가까운 북아메리카 국가로 이동하세요. (없으면 이동 X)", icon: "🦅", bg: "from-teal-600 to-emerald-800" },
+      { title: "남아메리카 여행권", desc: "앞칸에서 가장 가까운 남아메리카 국가로 이동하세요. (없으면 이동 X)", icon: "💃", bg: "from-rose-500 to-red-700" },
+      { title: "오세아니아 여행권", desc: "뒤칸에서 가장 가까운 오세아니아 국가로 이동하세요. (없으면 이동 X)", icon: "🦘", bg: "from-sky-500 to-blue-700" },
+      { title: "긴 국가명을 찾아라!", desc: "앞칸에서 국가명이 5글자 이상인 국가 중 가장 가까운 곳으로 이동하세요. (없으면 이동 X)", icon: "📝", bg: "from-violet-600 to-fuchsia-800" },
+      { title: "이슬람 국가 여행권", desc: "앞칸에서 국가명에 '스탄'이 있는 국가 중 가장 가까운 곳으로 이동하세요. (없으면 이동 X)", icon: "🕌", bg: "from-emerald-600 to-green-800" },
+      { title: "국제적 질병 발생!", desc: "질병이 전 세계적으로 확산되었습니다. 한 번 쉬었다 가세요.", icon: "🦠", bg: "from-slate-700 to-slate-900" },
+      { title: "더블 더블", desc: "왼쪽 더블더블 판정기를 돌리세요! 더블이 나오면 앞으로 세 칸, 그렇지 않으면 뒤로 한 칸 이동하세요.", icon: "🎲", bg: "from-rose-600 to-pink-800" },
+      { title: "로켓 발사", desc: "로켓을 타셨군요! 앞으로 다섯 칸 이동하세요.", icon: "🚀", bg: "from-indigo-600 to-purple-800" },
+      { title: "프리패스권", desc: "축하드립니다! 앞으로 세 칸 이동하세요.", icon: "🎟️", bg: "from-cyan-500 to-blue-600" },
+      { title: "구호 활동", desc: "힘든 이웃과 함께 해요! 가장 맨 뒤칸에 있는 말이 있는 곳으로 이동하세요. (없으면 이동 X)", icon: "🤝", bg: "from-teal-500 to-cyan-700" },
+      { title: "유니세프 지원", desc: "유니세프의 지원을 받으셨군요! 가장 앞칸에 있는 말이 있는 곳으로 이동하세요. (없으면 이동 X)", icon: "🏥", bg: "from-sky-600 to-indigo-700" },
+      { title: "지구 온난화 심각 단계", desc: "지구 온난화로 섬나라가 물에 잠기고 있습니다. 앞과 뒤칸 중에서 가장 가까운 섬나라로 이동하세요. (없으면 이동 X)", icon: "🌊", bg: "from-blue-700 to-cyan-900" },
+      { title: "수도명이 짧은 국가", desc: "앞칸에서 수도명이 세 글자 이하인 국가로 이동하세요. (없으면 이동 X)", icon: "🏰", bg: "from-fuchsia-600 to-pink-700" },
+      { title: "ㅋㅋㅋ", desc: "앞칸에서 국가명에 'ㅋ'이 들어간 국가 중 가장 가까운 곳으로 이동하세요. (없으면 이동 X)", icon: "😄", bg: "from-yellow-500 to-amber-700" },
+      { title: "다국어 국가", desc: "앞칸에서 공식 언어가 2개 이상인 국가 중 가장 가까운 곳으로 이동하세요. (사회과부도 참고, 없으면 이동 X)", icon: "🗣️", bg: "from-purple-600 to-indigo-800" }
+    ];
+
+    // [교차로 카드.pdf] 100% 반영
+    const crossroadCardsRaw = [
+      { title: "가위바위보 대결", desc: "상대편과 가위바위보를 해서 이기면 빠른 길! 지면 느린 길로 한 칸 이동하세요.", icon: "✊" },
+      { title: "묵찌빠 대결", desc: "상대편과 묵찌빠를 해서 이기면 빠른 길! 지면 느린 길로 한 칸 이동하세요.", icon: "✌️" },
+      { title: "눈치 게임", desc: "상대편과 눈치 게임을 해서 이기면 빠른 길! 지면 느린 길로 한 칸 이동하세요.", icon: "👀" },
+      { title: "눈싸움 대결", desc: "상대편과 눈싸움을 해서 이기면 빠른 길! 지면 느린 길로 한 칸 이동하세요.", icon: "👁️" },
+      { title: "무조건 혜택", desc: "축하합니다! 빠른 길로 두 칸 이동하세요.", icon: "🎉" },
+      { title: "지연 폭풍", desc: "급할수록 돌아가라! 느린 길로 한 칸 이동하세요.", icon: "🌪️" },
+      { title: "손가락 합 맞추기", desc: "모두 동시에 손가락을 내밀고 전체 손가락 수를 먼저 맞히면 빠른 길! 상대편이 먼저 맞히면 느린 길로 두 칸 이동하세요. (동시에 맞추면 재경기)", icon: "🖐️" },
+      { title: "아시아 타임어택", desc: "5초 안에 아시아 국가 이름 세 개를 말하면 빠른 길! 실패하면 느린 길로 한 칸 이동하세요. (왼쪽의 타이머 활용 가능!)", icon: "⏱️" },
+      { title: "아프리카 타임어택", desc: "5초 안에 아프리카 국가 이름 네 개를 말하면 빠른 길! 실패하면 느린 길로 두 칸 이동하세요. (왼쪽의 타이머 활용 가능!)", icon: "🦁" },
+      { title: "아메리카 타임어택", desc: "5초 안에 아메리카 국가 이름 네 개를 말하면 빠른 길! 실패하면 느린 길로 두 칸 이동하세요. (왼쪽의 타이머 활용 가능!)", icon: "🗽" },
+      { title: "유럽 타임어택", desc: "5초 안에 유럽 국가 이름 네 개를 말하면 빠른 길! 실패하면 느린 길로 한 칸 이동하세요. (왼쪽의 타이머 활용 가능!)", icon: "🗼" },
+      { title: "체력 대결 팔씨름", desc: "상대편과 팔씨름을 해서 이기면 빠른 길! 지면 느린 길로 한 칸 이동하세요.", icon: "💪" }
+    ];
+
+    let currentTeam = 1; 
+    let isDiceRolling = false;
+    let timerInterval = null;
+    let timerRunning = false;
+    let timerSeconds = 5.0;
+
+    // 모둠 차례 전환용 함수
+    function nextTurn() {
+      currentTeam = (currentTeam % 4) + 1;
+      document.getElementById('turn-title').textContent = `${currentTeam}번 플레이어`;
+      playAudio('flip');
+      addLog(`${currentTeam}번 플레이어의 차례가 시작되었습니다.`);
+    }
+
+    // 주사위 롤링 메커니즘
+    function rollNormalDice() {
+      if (isDiceRolling) return;
+      isDiceRolling = true;
+      playAudio('roll');
+
+      const diceEl = document.getElementById('dice-graphic');
+      const diceBtn = document.getElementById('dice-btn');
+      
+      diceBtn.disabled = true;
+      diceBtn.classList.add('bg-slate-400');
+      
+      let rollCount = 0;
+      const interval = setInterval(() => {
+        const temp = Math.floor(Math.random() * 6) + 1;
+        diceEl.textContent = temp;
+        diceEl.classList.toggle('rotate-12');
+        rollCount++;
+
+        if (rollCount > 10) {
+          clearInterval(interval);
+          const finalVal = Math.floor(Math.random() * 6) + 1;
+          diceEl.textContent = finalVal;
+          diceEl.classList.remove('rotate-12');
+          
+          diceBtn.disabled = false;
+          diceBtn.classList.remove('bg-slate-400');
+          isDiceRolling = false;
+          addLog(`🎲 ${currentTeam}번 플레이어 주사위 결과: [${finalVal}] 나옴`);
+        }
+      }, 70);
+    }
+
+    // 더블더블 전용 더블 주사위 롤러
+    function rollDoubleDice() {
+      playAudio('roll');
+      const d1 = Math.floor(Math.random() * 6) + 1;
+      const d2 = Math.floor(Math.random() * 6) + 1;
+
+      document.getElementById('double-dice-1').textContent = d1;
+      document.getElementById('double-dice-2').textContent = d2;
+
+      const resultEl = document.getElementById('double-result');
+      if (d1 === d2) {
+        resultEl.textContent = `🎉 더블 성공! (${d1}, ${d2}) -> 앞으로 3칸!`;
+        resultEl.className = "text-[11px] font-black text-center mt-2 text-emerald-600";
+        addLog(`🎲 더블더블 판정: 성공! 앞으로 3칸 이동하세요.`);
+      } else {
+        resultEl.textContent = `❌ 더블 실패! (${d1}, ${d2}) -> 뒤로 1칸...`;
+        resultEl.className = "text-[11px] font-bold text-center mt-2 text-rose-500";
+        addLog(`🎲 더블더블 판정: 실패... 뒤로 1칸 이동하세요.`);
+      }
+    }
+
+    // 타이머 가동 기능
+    function start5SecondTimer() {
+      if (timerRunning) return;
+      timerRunning = true;
+      timerSeconds = 5.0;
+      document.getElementById('timer-display').textContent = "05.00";
+      document.getElementById('timer-display').className = "text-5xl font-black tracking-widest text-rose-500 animate-pulse";
+
+      timerInterval = setInterval(() => {
+        timerSeconds -= 0.01;
+        if (timerSeconds <= 0) {
+          clearInterval(timerInterval);
+          timerRunning = false;
+          document.getElementById('timer-display').textContent = "시간 종료!";
+          document.getElementById('timer-display').className = "text-3xl font-black tracking-widest text-red-600";
+          playAudio('alarm');
+          addLog(`⏱️ 5초 타임어택 종료! 제한시간이 끝났습니다.`);
+        } else {
+          document.getElementById('timer-display').textContent = timerSeconds.toFixed(2);
+          if (Math.floor(timerSeconds * 100) % 100 === 0) {
+            playAudio('tick');
+          }
+        }
+      }, 10);
+    }
+
+    function reset5SecondTimer() {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      timerSeconds = 5.0;
+      document.getElementById('timer-display').textContent = "05.00";
+      document.getElementById('timer-display').className = "text-5xl font-black tracking-widest text-emerald-400";
+    }
+
+    // 카드 드로우 처리
+    function drawCard(type) {
+      playAudio('flip');
+      const stage = document.getElementById('card-stage');
+      stage.innerHTML = ''; 
+      
+      if (type === 'secret') {
+        const card = secretCardsRaw[Math.floor(Math.random() * secretCardsRaw.length)];
+        stage.innerHTML = `
+          <div class="w-full bg-gradient-to-br ${card.bg} text-white rounded-2xl p-6 shadow-xl animate-fadeIn relative overflow-hidden">
+            <div class="flex items-center gap-3 mb-3 border-b border-white/20 pb-3">
+              <span class="text-3xl">${card.icon}</span>
+              <div>
+                <span class="text-[10px] font-black tracking-wider text-amber-200">✨ SECRET CARD</span>
+                <h4 class="text-lg font-black">${card.title}</h4>
+              </div>
+            </div>
+            <p class="text-sm leading-relaxed text-white/95 bg-black/10 p-4 rounded-xl min-h-[90px] font-medium">
+              ${card.desc}
+            </p>
+            <p class="text-[10px] text-yellow-100/70 mt-3 text-center italic">* 종이 지도를 찾아보고 실제 말을 직접 움직이세요!</p>
+          </div>
+        `;
+        addLog(`✨ 비밀 카드 획득: [${card.title}]`);
+      } else {
+        const card = crossroadCardsRaw[Math.floor(Math.random() * crossroadCardsRaw.length)];
+        stage.innerHTML = `
+          <div class="w-full bg-white border-2 border-indigo-500 text-slate-800 rounded-2xl p-6 shadow-xl animate-fadeIn relative overflow-hidden">
+            <div class="flex items-center gap-3 mb-3 border-b border-indigo-100 pb-3">
+              <span class="text-3xl">${card.icon}</span>
+              <div>
+                <span class="text-[10px] font-black tracking-wider text-indigo-600">❓ CROSSROAD CARD</span>
+                <h4 class="text-lg font-black text-indigo-900">${card.title}</h4>
+              </div>
+            </div>
+            <p class="text-sm leading-relaxed text-slate-700 bg-indigo-50/50 p-4 rounded-xl min-h-[90px] font-semibold border border-indigo-100">
+              ${card.desc}
+            </p>
+            <p class="text-[10px] text-slate-400 mt-3 text-center italic">* 상대 플레이어와 실제로 행동한 뒤 빠른 길/느린 길을 선택하세요!</p>
+          </div>
+        `;
+        addLog(`❓ 교차로 카드 획득: [${card.title}]`);
+      }
+    }
+
+    // 국가 백과사전 리스트 표시
+    function renderCountryList(list) {
+      const viewport = document.getElementById('country-viewport');
+      viewport.innerHTML = '';
+      
+      if (list.length === 0) {
+        viewport.innerHTML = `<div class="text-center text-xs text-slate-400 py-6">일치하는 국가 정보가 없습니다.</div>`;
+        return;
+      }
+
+      list.forEach(c => {
+        viewport.innerHTML += `
+          <div class="bg-slate-50 border border-slate-100 rounded-xl p-3 text-xs shadow-inner">
+            <div class="flex justify-between items-center border-b border-slate-200/50 pb-1.5 mb-1.5">
+              <span class="font-extrabold text-slate-800 text-sm">${c.name}</span>
+              <span class="text-[10px] bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded-md font-bold">${c.continent}</span>
+            </div>
+            <div class="grid grid-cols-2 gap-y-1 gap-x-2 text-[10px] text-slate-600">
+              <div>📍 수도: <span class="font-bold text-slate-800">${c.cap} (${c.cap.length}자)</span></div>
+              <div>💬 언어: <span class="font-bold text-slate-800">${c.languages}개 이상</span></div>
+              <div>🏝️ 섬나라: <span class="font-bold ${c.island ? 'text-sky-600' : 'text-slate-400'}">${c.island ? '예' : '아니오'}</span></div>
+              <div>🕌 이슬람: <span class="font-bold ${c.isStan ? 'text-emerald-600' : 'text-slate-400'}">${c.isStan ? '예' : '아니오'}</span></div>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    // 실시간 검색 필터
+    function searchCountry() {
+      const word = document.getElementById('country-search').value.toLowerCase();
+      const filtered = countryDatabase.filter(c => c.name.toLowerCase().includes(word));
+      renderCountryList(filtered);
+    }
+
+    // 조건별 필터링 기능
+    function filterCountry(type) {
+      document.getElementById('country-search').value = ''; 
+      if (type === 'all') {
+        renderCountryList(countryDatabase);
+      } else if (type === 'island') {
+        renderCountryList(countryDatabase.filter(c => c.island));
+      } else if (type === 'stan') {
+        renderCountryList(countryDatabase.filter(c => c.isStan));
+      } else if (type === 'lang') {
+        renderCountryList(countryDatabase.filter(c => c.languages >= 2));
+      } else if (type === 'cap') {
+        renderCountryList(countryDatabase.filter(c => c.cap.length <= 3));
+      } else if (type === 'k') {
+        renderCountryList(countryDatabase.filter(c => c.name.includes('코') || c.name.includes('카') || c.name.includes('케') || c.name.includes('크') || c.name.includes('키') || c.name.includes('쿠') || c.name.includes('국')));
+      }
+    }
+
+    // 로그 히스토리 업데이트 함수
+    let logsArray = ["컴패니언 시스템이 구동되었습니다. 게임을 시작하세요!"];
+    function addLog(msg) {
+      const timeStr = new Date().toLocaleTimeString('ko-KR', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      logsArray.unshift(`[${timeStr}] ${msg}`);
+      
+      const container = document.getElementById('logs-container');
+      if (container) {
+        container.innerHTML = logsArray.map(log => `
+          <div class="leading-relaxed border-b border-slate-900 pb-1 last:border-0">${log}</div>
+        `).join('');
+      }
+    }
+
+    // 초기 리스트 로딩
+    renderCountryList(countryDatabase);
+    addLog("첫 번째 차례인 1번 플레이어가 주사위를 굴립니다.");
+  </script>
+</body>
+</html>
